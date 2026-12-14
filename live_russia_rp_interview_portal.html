@@ -1,0 +1,3516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Russia RP — Vatican Server Interview Portal</title>
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS & IMPERIAL RED, GOLD & ORANGE DARK THEME
+           ========================================================================== */
+        :root {
+            --bg-canvas: #0e0708;
+            --bg-panel: #1c0e11;
+            --bg-panel-elevated: #241216;
+            --bg-surface: #14090b;
+            --border-subtle: #3f1d22;
+            --border-input: #4c2229;
+            --border-hover: #7f2d36;
+
+            --accent-gold: #fbbf24;
+            --accent-gold-mid: #f59e0b;
+            --accent-gold-dark: #d97706;
+            --accent-red: #dc2626;
+            --accent-red-bright: #ef4444;
+            --accent-red-hover: #991b1b;
+            --accent-orange: #f97316;
+            --accent-orange-deep: #ea580c;
+
+            --status-pass: #10b981;
+            --status-pass-bg: rgba(16, 185, 129, 0.14);
+            --status-pass-border: rgba(16, 185, 129, 0.38);
+
+            --status-reserve: #fbbf24;
+            --status-reserve-bg: rgba(245, 158, 11, 0.15);
+            --status-reserve-border: rgba(245, 158, 11, 0.42);
+
+            --status-fail: #ef4444;
+            --status-fail-bg: rgba(239, 68, 68, 0.15);
+            --status-fail-border: rgba(239, 68, 68, 0.42);
+
+            --text-primary: #fffbeb;
+            --text-secondary: #d6c3b8;
+            --text-muted: #a89388;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(220, 38, 38, 0.20), transparent 40%),
+                radial-gradient(circle at 88% 4%, rgba(245, 158, 11, 0.13), transparent 36%),
+                radial-gradient(circle at 50% 100%, rgba(234, 88, 12, 0.10), transparent 45%);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        /* ==========================================================================
+           STICKY HEADER & TWO-PAGE NAVIGATION
+           ========================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: rgba(28, 14, 17, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .header-inner {
+            max-width: 1420px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange-deep) 60%, var(--accent-gold-dark) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fffbeb;
+            flex-shrink: 0;
+        }
+
+        .brand-title-line {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand-title span {
+            color: var(--accent-gold);
+        }
+
+        .server-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background-color: rgba(245, 158, 11, 0.16);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+        }
+
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            border: 1px solid transparent;
+        }
+
+        .sync-badge.live {
+            background-color: var(--status-pass-bg);
+            color: #34d399;
+            border-color: var(--status-pass-border);
+        }
+
+        .sync-badge.preview {
+            background-color: rgba(249, 115, 22, 0.16);
+            color: #fb923c;
+            border-color: rgba(249, 115, 22, 0.42);
+        }
+
+        .sync-badge.locked {
+            background-color: var(--status-fail-bg);
+            color: #f87171;
+            border-color: var(--status-fail-border);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-right-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-tabs {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .page-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .page-tab-btn:hover {
+            color: var(--accent-gold);
+            background-color: rgba(249, 115, 22, 0.08);
+        }
+
+        .page-tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange-deep) 100%);
+            color: #fffbeb;
+            border-color: rgba(251, 191, 36, 0.5);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.42);
+        }
+
+        .db-counter-pill {
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            background-color: rgba(14, 7, 8, 0.8);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        .auth-session-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 5px 10px;
+            font-size: 0.76rem;
+        }
+
+        .auth-email-text {
+            color: var(--text-secondary);
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ==========================================================================
+           MAIN LAYOUT CONTAINER
+           ========================================================================== */
+        .main-container {
+            max-width: 1420px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 20px 56px;
+            flex: 1;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-panel);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: linear-gradient(90deg, rgba(20, 9, 11, 0.96) 0%, rgba(36, 18, 22, 0.96) 100%);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .panel-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        /* ==========================================================================
+           PAGE 1: 2-COLUMN INTERVIEW EVALUATION FORM
+           ========================================================================== */
+        .eval-layout-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 365px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .eval-layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-block {
+            margin-bottom: 24px;
+        }
+
+        .block-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Target Role Segmented Cards */
+        .role-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        @media (max-width: 780px) {
+            .role-cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 460px) {
+            .role-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .role-option-card {
+            text-align: left;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .role-option-card:hover {
+            border-color: var(--accent-orange);
+            background-color: var(--bg-panel-elevated);
+        }
+
+        .role-option-card.selected {
+            border: 2px solid var(--accent-gold);
+            background: linear-gradient(180deg, rgba(220, 38, 38, 0.22) 0%, rgba(245, 158, 11, 0.10) 100%);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        .role-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .role-card-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background-color: rgba(249, 115, 22, 0.16);
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .role-selected-tag {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            background-color: rgba(245, 158, 11, 0.18);
+            padding: 2px 8px;
+            border-radius: 999px;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .role-option-card.selected .role-selected-tag {
+            opacity: 1;
+        }
+
+        .role-card-name {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .role-card-hint {
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+        }
+
+        /* Conditional Fixed Faction Selector Box */
+        .faction-selector-box {
+            background-color: var(--bg-surface);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.10);
+            animation: slideReveal 0.2s ease;
+        }
+
+        @keyframes slideReveal {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .faction-box-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .faction-box-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-gold);
+        }
+
+        .faction-pills-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .faction-pill-btn {
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background-color: var(--bg-panel);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-input);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .faction-pill-btn:hover {
+            color: #fb923c;
+            border-color: rgba(249, 115, 22, 0.55);
+            background-color: rgba(249, 115, 22, 0.12);
+        }
+
+        .faction-pill-btn.active {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.35) 0%, rgba(245, 158, 11, 0.25) 100%);
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+        }
+
+        /* Inputs & Form Grid */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        @media (max-width: 620px) {
+            .inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .field-label .req {
+            color: var(--accent-orange);
+        }
+
+        .ui-input, .ui-select, .ui-textarea {
+            width: 100%;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ui-input:focus, .ui-select:focus, .ui-textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        .ui-input::placeholder, .ui-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* 15.0-Point Rule Sliders */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .rules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .rule-score-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .rule-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .rule-card-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .rule-num-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .rule-num-input {
+            width: 58px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            padding: 5px 6px;
+            color: var(--accent-gold);
+            font-weight: 800;
+            font-size: 0.86rem;
+            text-align: center;
+        }
+
+        .rule-num-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .rule-range-slider {
+            width: 100%;
+            accent-color: var(--accent-orange);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        /* Right Column: Live Score Summary Card */
+        .summary-sticky-card {
+            position: sticky;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .live-score-hero {
+            background-color: var(--bg-surface);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            text-align: center;
+        }
+
+        .live-score-caption {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+        }
+
+        .live-score-readout {
+            font-size: 1.85rem;
+            font-weight: 900;
+            margin: 6px 0 12px;
+            color: var(--accent-gold);
+        }
+
+        .live-score-readout.pass { color: var(--accent-gold); }
+        .live-score-readout.reserve { color: #fb923c; }
+        .live-score-readout.fail { color: var(--accent-red-bright); }
+
+        .meter-track {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        .meter-fill.pass { background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%); }
+        .meter-fill.reserve { background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%); }
+        .meter-fill.fail { background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%); }
+
+        .breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            font-size: 0.8rem;
+        }
+
+        .breakdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .breakdown-item strong {
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .threshold-guide {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .threshold-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ==========================================================================
+           BUTTONS & BADGES
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-red-hover) 100%);
+            color: #fffbeb;
+            border-color: rgba(251, 191, 36, 0.45);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.38);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--accent-red-bright) 0%, var(--accent-orange-deep) 100%);
+            border-color: var(--accent-gold);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-input);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--bg-panel-elevated);
+            border-color: rgba(249, 115, 22, 0.55);
+            color: var(--accent-gold);
+        }
+
+        .btn-emerald {
+            background-color: var(--status-pass-bg);
+            color: #34d399;
+            border-color: var(--status-pass-border);
+        }
+
+        .btn-emerald:hover:not(:disabled) {
+            background-color: rgba(16, 185, 129, 0.24);
+        }
+
+        .btn-amber {
+            background-color: var(--status-reserve-bg);
+            color: var(--accent-gold);
+            border-color: var(--status-reserve-border);
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            background-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-danger {
+            background-color: var(--status-fail-bg);
+            color: #f87171;
+            border-color: var(--status-fail-border);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.76rem;
+            border-radius: 8px;
+        }
+
+        .btn-xs {
+            padding: 5px 9px;
+            font-size: 0.73rem;
+            border-radius: 7px;
+        }
+
+        .form-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .saved-toast-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background-color: var(--status-pass-bg);
+            border: 1px solid var(--status-pass-border);
+            color: #34d399;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        /* Verdict & Faction Pills */
+        .verdict-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .verdict-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .verdict-passed {
+            background-color: var(--status-pass-bg);
+            color: #34d399;
+            border-color: var(--status-pass-border);
+        }
+        .verdict-passed .verdict-dot { background-color: var(--status-pass); }
+
+        .verdict-reserve {
+            background-color: var(--status-reserve-bg);
+            color: #fbbf24;
+            border-color: var(--status-reserve-border);
+        }
+        .verdict-reserve .verdict-dot { background-color: var(--status-reserve); }
+
+        .verdict-failed {
+            background-color: var(--status-fail-bg);
+            color: #f87171;
+            border-color: var(--status-fail-border);
+        }
+        .verdict-failed .verdict-dot { background-color: var(--status-fail); }
+
+        .faction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            background-color: rgba(245, 158, 11, 0.16);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            white-space: nowrap;
+        }
+
+        .tg-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background-color: rgba(249, 115, 22, 0.14);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            white-space: nowrap;
+        }
+
+        /* ==========================================================================
+           PAGE 2: VATICAN CANDIDATE DATABASE (STRUCTURED BY ROLE -> DATE)
+           ========================================================================== */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 960px) {
+            .kpi-row {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 540px) {
+            .kpi-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .kpi-card {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            border-radius: var(--radius-md);
+            padding: 15px 18px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .kpi-label {
+            font-size: 0.73rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .kpi-val-line {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .kpi-val {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .kpi-val.pass { color: var(--status-pass); }
+        .kpi-val.reserve { color: #fb923c; }
+        .kpi-val.fail { color: var(--status-fail); }
+        .kpi-val.sky { color: var(--accent-gold); }
+
+        .kpi-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Filter & Utility Toolbar */
+        .db-toolbar {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .toolbar-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .role-pills-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .role-filter-btn {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-input);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .role-filter-btn:hover {
+            color: var(--accent-gold);
+            border-color: rgba(249, 115, 22, 0.55);
+        }
+
+        .role-filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange-deep) 100%);
+            color: #fffbeb;
+            border-color: var(--accent-gold);
+            box-shadow: 0 3px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .toolbar-actions-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-row-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input-wrap input {
+            padding-left: 36px;
+        }
+
+        .filter-controls-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+        }
+
+        /* Hierarchical Role Sections -> Date Sub-Sections -> Structured Table */
+        .roles-hierarchy-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .role-section-container {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-panel);
+            overflow: hidden;
+        }
+
+        .role-section-banner {
+            padding: 16px 22px;
+            background: linear-gradient(90deg, #16090b 0%, #2a1216 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .role-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .role-banner-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .role-theme-admin .role-banner-icon {
+            background-color: rgba(220, 38, 38, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.42);
+        }
+
+        .role-theme-leader .role-banner-icon {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+        }
+
+        .role-theme-deputy .role-banner-icon {
+            background-color: rgba(249, 115, 22, 0.18);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.42);
+        }
+
+        .role-theme-helper .role-banner-icon {
+            background-color: rgba(217, 119, 6, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.38);
+        }
+
+        .role-banner-title {
+            font-size: 1.06rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .role-tag-badge {
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .role-theme-admin .role-tag-badge {
+            background-color: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.38);
+        }
+
+        .role-theme-leader .role-tag-badge {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+        }
+
+        .role-theme-deputy .role-tag-badge {
+            background-color: rgba(249, 115, 22, 0.18);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.38);
+        }
+
+        .role-theme-helper .role-tag-badge {
+            background-color: rgba(217, 119, 6, 0.18);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .role-total-pill {
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background-color: rgba(245, 158, 11, 0.16);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+        }
+
+        .role-section-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Date Sub-Section & Data Table */
+        .date-subsection {
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background-color: var(--bg-surface);
+        }
+
+        .date-subheader-bar {
+            padding: 10px 16px;
+            background-color: rgba(36, 18, 22, 0.96);
+            border-bottom: 1px solid var(--border-input);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .date-subheader-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .date-iso-tag {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            background-color: var(--bg-canvas);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .date-count-tag {
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background-color: rgba(249, 115, 22, 0.14);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .table-responsive-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .db-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.84rem;
+        }
+
+        .db-table th {
+            padding: 10px 14px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-gold);
+            background-color: rgba(14, 7, 8, 0.65);
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .db-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(63, 29, 34, 0.7);
+            vertical-align: middle;
+        }
+
+        .db-table tbody tr {
+            transition: background-color 0.14s ease;
+            cursor: pointer;
+        }
+
+        .db-table tbody tr:hover {
+            background-color: rgba(249, 115, 22, 0.07);
+        }
+
+        .db-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cand-nick-main {
+            font-weight: 800;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .cand-sub-meta {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .mini-scores-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .mini-score-chip {
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-input);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .mini-score-chip strong {
+            color: var(--accent-gold);
+        }
+
+        .total-cell-wrap {
+            min-width: 96px;
+        }
+
+        .total-cell-num {
+            font-weight: 900;
+            font-size: 0.92rem;
+            color: var(--accent-gold);
+        }
+
+        .total-cell-num.pass { color: var(--accent-gold); }
+        .total-cell-num.reserve { color: #fb923c; }
+        .total-cell-num.fail { color: var(--accent-red-bright); }
+
+        .mini-bar-track {
+            width: 84px;
+            height: 5px;
+            background-color: var(--bg-panel);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .mini-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .row-actions-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .empty-db-box {
+            background-color: var(--bg-panel);
+            border: 1px dashed var(--border-hover);
+            border-radius: var(--radius-lg);
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           ADMIN LOGIN GATE OVERLAY & MODALS
+           ========================================================================== */
+        .login-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 75;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.28), transparent 44%),
+                radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.18), transparent 42%),
+                rgba(10, 4, 5, 0.96);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .login-gate-card {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        .login-gate-header {
+            padding: 24px 24px 18px;
+            background: linear-gradient(135deg, rgba(20, 9, 11, 0.98) 0%, rgba(36, 18, 22, 0.98) 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .login-shield-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange-deep) 60%, var(--accent-gold-dark) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fffbeb;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
+        }
+
+        .login-error-alert {
+            background-color: var(--status-fail-bg);
+            border: 1px solid var(--status-fail-border);
+            color: #fca5a5;
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 0.81rem;
+            font-weight: 700;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 85;
+            background-color: rgba(8, 3, 4, 0.88);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-card {
+            background-color: var(--bg-panel);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+            overflow: hidden;
+            margin: auto;
+        }
+
+        .modal-head {
+            padding: 16px 22px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-foot {
+            padding: 14px 22px;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .dossier-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .dossier-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dossier-box {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            padding: 10px 13px;
+        }
+
+        .dossier-box-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .dossier-box-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 3px;
+            word-break: break-word;
+        }
+
+        .notes-preview {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            white-space: pre-line;
+        }
+
+        .code-snippet-box {
+            background-color: #0b0506;
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.78rem;
+            color: #fcd34d;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.45;
+        }
+
+        .toast-stack {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            background-color: var(--bg-panel-elevated);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            animation: toastSlide 0.2s ease;
+        }
+
+        .toast-item.success { border-color: var(--status-pass); color: #34d399; }
+        .toast-item.error { border-color: var(--status-fail); color: #f87171; }
+        .toast-item.info { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         VATICAN SERVER ADMIN LOGIN GATE OVERLAY
+         ====================================================================== -->
+    <div id="adminLoginGate" class="login-gate-overlay">
+        <div class="login-gate-card">
+            <div class="login-gate-header">
+                <div class="login-shield-badge" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                </div>
+                <div class="server-badge" style="margin-bottom:8px;">PROJECT: INTERVIEW-PORTAL-8E7B6</div>
+                <h2 style="font-size:1.18rem; font-weight:900; color:var(--text-primary);">Vatican Server Admin Login</h2>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">Sign in with your authorized Firebase Admin account to access live Cloud Firestore interview records.</p>
+            </div>
+
+            <form id="adminLoginForm" class="modal-body">
+                <div id="loginErrorAlert" class="login-error-alert hidden"></div>
+
+                <div class="field-wrap">
+                    <label for="adminLoginEmail" class="field-label">Admin Email Address <span class="req">*</span></label>
+                    <input type="email" id="adminLoginEmail" class="ui-input" required autocomplete="username" placeholder="admin@vatican-rp.com">
+                </div>
+
+                <div class="field-wrap">
+                    <label for="adminLoginPassword" class="field-label">Admin Password <span class="req">*</span></label>
+                    <input type="password" id="adminLoginPassword" class="ui-input" required autocomplete="current-password" placeholder="Enter admin password">
+                </div>
+
+                <button type="submit" id="adminSignInSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:4px;">
+                    Sign In to Vatican Portal
+                </button>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+                    <button type="button" id="loginGateRulesBtn" class="btn btn-secondary btn-sm" style="flex:1;">
+                        View Firestore Rules
+                    </button>
+                    <button type="button" id="continueLocalPreviewBtn" class="btn btn-amber btn-sm" style="flex:1;">
+                        Continue in Local Preview Mode
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         TOP STICKY HEADER & TWO-PAGE NAVIGATION
+         ====================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-wrap">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title-line">
+                        <h1 class="brand-title">LIVE RUSSIA <span>RP</span> &bull; VATICAN SERVER &mdash; INTERVIEW PORTAL</h1>
+                        <span class="server-badge">SERVER: VATICAN</span>
+                        <span id="firestoreSyncPill" class="sync-badge locked mono">
+                            <span class="status-dot"></span>
+                            <span id="firestoreSyncLabel">Auth Required</span>
+                        </span>
+                    </div>
+                    <p class="brand-sub">Official Staff, Faction Leadership &amp; Support Evaluation System</p>
+                </div>
+            </div>
+
+            <div class="header-right-controls">
+                <nav class="page-tabs" aria-label="Portal Navigation">
+                    <button type="button" id="navEvalBtn" class="page-tab-btn active">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        <span>Interview Evaluation</span>
+                    </button>
+                    <button type="button" id="navDbBtn" class="page-tab-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <ellipse cx="12" cy="5" rx="9" ry="3" />
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                        </svg>
+                        <span>Vatican Candidate Database</span>
+                        <span id="headerDbCounter" class="db-counter-pill mono">0</span>
+                    </button>
+                </nav>
+
+                <button type="button" id="openFirebaseModalBtn" class="btn btn-secondary btn-sm">
+                    Firebase &amp; Security
+                </button>
+
+                <div id="authenticatedUserBar" class="auth-session-box hidden">
+                    <span id="signedInAdminEmail" class="auth-email-text mono">admin@vatican.rp</span>
+                    <button type="button" id="adminSignOutBtn" class="btn btn-danger btn-xs">Sign Out</button>
+                </div>
+
+                <button type="button" id="previewSignInPromptBtn" class="btn btn-primary btn-sm hidden">
+                    Admin Sign In
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN PORTAL CONTAINER
+         ====================================================================== -->
+    <main class="main-container">
+
+        <!-- ==================================================================
+             PAGE 1: INTERVIEW EVALUATION (2-COLUMN LAYOUT)
+             ================================================================== -->
+        <section id="pageEvaluation" class="eval-layout-grid">
+
+            <!-- Left Column: Candidate & Rules Evaluation Form -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="evalFormTitle" class="panel-title">Candidate Interview Evaluation</h2>
+                        <p class="panel-subtitle">Complete candidate credentials and evaluate rule knowledge out of 15.0 points (5.0 per category).</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="cancelEditBtn" class="btn btn-amber btn-sm hidden">Cancel Edit</button>
+                        <button type="button" id="headerViewDbBtn" class="btn btn-secondary btn-sm">View Database &rarr;</button>
+                    </div>
+                </div>
+
+                <form id="interviewForm" class="panel-body">
+                    <input type="hidden" id="editingRecordId" value="">
+                    <input type="hidden" id="targetRoleValue" value="Admin">
+
+                    <!-- Step 1: Target Role / Position -->
+                    <div class="form-block">
+                        <div class="block-label">1. Target Role / Position <span class="req">*</span></div>
+                        <div class="role-cards-grid" id="roleCardsContainer">
+                            <button type="button" class="role-option-card selected" data-role="Admin">
+                                <div class="role-card-head">
+                                    <div class="role-card-icon">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    </div>
+                                    <span class="role-selected-tag">Active</span>
+                                </div>
+                                <div class="role-card-name">Admin</div>
+                                <div class="role-card-hint">Server Administration</div>
+                            </button>
+
+                            <button type="button" class="role-option-card" data-role="Faction Leader">
+                                <div class="role-card-head">
+                                    <div class="role-card-icon">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 20h20M4 17l2-11 6 5 6-5 2 11H4z"/></svg>
+                                    </div>
+                                    <span class="role-selected-tag">Active</span>
+                                </div>
+                                <div class="role-card-name">Faction Leader</div>
+                                <div class="role-card-hint">Select Fixed Faction</div>
+                            </button>
+
+                            <button type="button" class="role-option-card" data-role="Deputy Leader">
+                                <div class="role-card-head">
+                                    <div class="role-card-icon">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                                    </div>
+                                    <span class="role-selected-tag">Active</span>
+                                </div>
+                                <div class="role-card-name">Deputy Leader</div>
+                                <div class="role-card-hint">Select Fixed Faction</div>
+                            </button>
+
+                            <button type="button" class="role-option-card" data-role="Helper / Support Agent">
+                                <div class="role-card-head">
+                                    <div class="role-card-icon">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+                                    </div>
+                                    <span class="role-selected-tag">Active</span>
+                                </div>
+                                <div class="role-card-name">Helper / Support Agent</div>
+                                <div class="role-card-hint">Player Support Team</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Fixed Faction Selector (Shown ONLY for Faction Leader or Deputy Leader) -->
+                    <div id="fixedFactionBox" class="faction-selector-box hidden">
+                        <div class="faction-box-top">
+                            <label for="factionSelectDropdown" class="faction-box-title">Fixed Faction Name * (Required for Leadership)</label>
+                            <span style="font-size:0.74rem; color:var(--text-secondary);">Choose from dropdown or click a quick-select chip below</span>
+                        </div>
+                        <select id="factionSelectDropdown" class="ui-select">
+                            <option value="">-- Select Fixed Faction --</option>
+                            <option value="Government">Government</option>
+                            <option value="FSB">FSB</option>
+                            <option value="MIA">MIA</option>
+                            <option value="Traffic Police">Traffic Police</option>
+                            <option value="Ground Force">Ground Force</option>
+                            <option value="YCH">YCH</option>
+                            <option value="ACH">ACH</option>
+                            <option value="RTV">RTV</option>
+                            <option value="Emercom">Emercom</option>
+                            <option value="FSIN">FSIN</option>
+                            <option value="RL">RL</option>
+                            <option value="PB">PB</option>
+                            <option value="IZMA">IZMA</option>
+                            <option value="Tambov">Tambov</option>
+                        </select>
+                        <div class="faction-pills-wrap" id="fixedFactionPills"></div>
+                    </div>
+
+                    <!-- Step 2: Candidate Details -->
+                    <div class="form-block">
+                        <div class="block-label">2. Candidate &amp; Interview Information</div>
+                        <div class="inputs-grid">
+                            <div class="field-wrap">
+                                <label for="candNicknameInput" class="field-label">Candidate In-Game Nickname <span class="req">*</span></label>
+                                <input type="text" id="candNicknameInput" class="ui-input mono" required placeholder="e.g., Maxim_Vatican">
+                            </div>
+
+                            <div class="field-wrap">
+                                <label for="realNameAgeInput" class="field-label">Real Name &amp; Age <span class="req">*</span></label>
+                                <input type="text" id="realNameAgeInput" class="ui-input" required placeholder="e.g., Maxim / 17 y.o.">
+                            </div>
+
+                            <div class="field-wrap">
+                                <label for="candTelegramInput" class="field-label">Telegram Tag <span class="req">*</span></label>
+                                <input type="text" id="candTelegramInput" class="ui-input mono" required placeholder="e.g., @maxim_rp">
+                            </div>
+
+                            <div class="field-wrap">
+                                <label for="forumUrlInput" class="field-label">Forum Profile URL</label>
+                                <input type="url" id="forumUrlInput" class="ui-input mono" placeholder="https://forum.liverussia.online/index.php?members/...">
+                            </div>
+
+                            <div class="field-wrap">
+                                <label for="interviewDateInput" class="field-label">Interview Date <span class="req">*</span></label>
+                                <input type="date" id="interviewDateInput" class="ui-input mono" required>
+                            </div>
+
+                            <div class="field-wrap">
+                                <label for="interviewerInput" class="field-label">Interviewer Nickname <span class="req">*</span></label>
+                                <input type="text" id="interviewerInput" class="ui-input mono" required placeholder="e.g., Leonid_Litvinenko">
+                            </div>
+
+                            <div class="field-wrap" style="grid-column: 1 / -1;">
+                                <label for="verdictSelect" class="field-label">Final Verdict <span class="req">*</span></label>
+                                <select id="verdictSelect" class="ui-select" required>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Reserve / Retest">Reserve / Retest</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: 15.0-Point Rules Evaluation (5.0 Points Each) -->
+                    <div class="form-block">
+                        <div class="block-label">3. 15.0-Point Rules Evaluation (5.0 Points Each)</div>
+                        <div class="rules-grid">
+                            <!-- Faction Rule / Game Rule -->
+                            <div class="rule-score-card">
+                                <div class="rule-card-header">
+                                    <label for="scoreFactionNum" class="rule-card-title">Faction Rule / Game Rule</label>
+                                    <div class="rule-num-group">
+                                        <input type="number" id="scoreFactionNum" class="rule-num-input mono" min="0" max="5" step="0.5" value="0.0" required>
+                                        <span class="mono" style="font-size:0.74rem; color:var(--text-muted);">/5.0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="scoreFactionRange" class="rule-range-slider" min="0" max="5" step="0.5" value="0" aria-label="Faction Rule / Game Rule Slider">
+                            </div>
+
+                            <!-- Leader Rule / Helper Rule / Admin Rule -->
+                            <div class="rule-score-card">
+                                <div class="rule-card-header">
+                                    <label for="scoreLeaderNum" class="rule-card-title">Leader Rule / Helper Rule / Admin Rule</label>
+                                    <div class="rule-num-group">
+                                        <input type="number" id="scoreLeaderNum" class="rule-num-input mono" min="0" max="5" step="0.5" value="0.0" required>
+                                        <span class="mono" style="font-size:0.74rem; color:var(--text-muted);">/5.0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="scoreLeaderRange" class="rule-range-slider" min="0" max="5" step="0.5" value="0" aria-label="Leader Rule / Helper Rule / Admin Rule Slider">
+                            </div>
+
+                            <!-- RP Rule -->
+                            <div class="rule-score-card">
+                                <div class="rule-card-header">
+                                    <label for="scoreRpNum" class="rule-card-title">RP Rule</label>
+                                    <div class="rule-num-group">
+                                        <input type="number" id="scoreRpNum" class="rule-num-input mono" min="0" max="5" step="0.5" value="0.0" required>
+                                        <span class="mono" style="font-size:0.74rem; color:var(--text-muted);">/5.0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="scoreRpRange" class="rule-range-slider" min="0" max="5" step="0.5" value="0" aria-label="RP Rule Slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Interviewer Notes / Mistakes Log -->
+                    <div class="form-block">
+                        <label for="notesInput" class="block-label">4. Interviewer Notes / Mistakes Log</label>
+                        <textarea id="notesInput" class="ui-textarea" rows="3" placeholder="Record rule errors, microphone verification, forum checks, or promotion remarks..."></textarea>
+                    </div>
+
+                    <!-- Form Submit & Reset Controls -->
+                    <div class="form-actions-bar">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <button type="button" id="resetFormBtn" class="btn btn-secondary">Reset Form</button>
+                            <div id="postSaveBanner" class="saved-toast-banner hidden">
+                                <span>Saved to Vatican Database!</span>
+                                <button type="button" id="postSaveViewDbBtn" class="btn btn-secondary btn-xs">View in Database &rarr;</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitFormBtn" class="btn btn-primary">
+                            <span id="submitBtnLabel">Save Interview Record to Database</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Column: Live Score Summary Card & Quick Guidelines -->
+            <aside class="summary-sticky-card">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title" style="font-size:0.98rem;">Live Score Summary</h3>
+                    </div>
+                    <div class="panel-body" style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="live-score-hero">
+                            <div class="live-score-caption">Combined Rule Score</div>
+                            <div id="liveTotalReadout" class="live-score-readout mono fail">Live Total: 0.0 / 15.0</div>
+                            <div class="meter-track">
+                                <div id="liveMeterFill" class="meter-fill fail"></div>
+                            </div>
+                            <div id="livePercentText" class="mono" style="font-size:0.75rem; color:var(--text-secondary); margin-top:8px;">0% Proficiency</div>
+                        </div>
+
+                        <div class="breakdown-list">
+                            <div class="breakdown-item">
+                                <span>Target Role:</span>
+                                <strong id="summaryRoleLabel">Admin</strong>
+                            </div>
+                            <div class="breakdown-item hidden" id="summaryFactionRow">
+                                <span>Assigned Faction:</span>
+                                <strong id="summaryFactionLabel" style="color:var(--accent-gold);">None</strong>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Faction / Game Rule:</span>
+                                <strong id="summaryFactionScore" class="mono">0.0 / 5.0</strong>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Leader / Helper / Admin Rule:</span>
+                                <strong id="summaryLeaderScore" class="mono">0.0 / 5.0</strong>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>RP Rule:</span>
+                                <strong id="summaryRpScore" class="mono">0.0 / 5.0</strong>
+                            </div>
+                            <div class="breakdown-item" style="padding-top:6px; border-top:1px solid var(--border-subtle);">
+                                <span>Auto-Verdict Hint:</span>
+                                <strong id="suggestedVerdictText" style="color:var(--status-fail);">Rejected (&lt; 9.0)</strong>
+                            </div>
+                        </div>
+
+                        <div class="threshold-guide">
+                            <div style="font-weight:800; color:var(--accent-gold); text-transform:uppercase; font-size:0.72rem; letter-spacing:0.05em; margin-bottom:2px;">Vatican Evaluation Thresholds</div>
+                            <div class="threshold-row">
+                                <span style="color:#34d399; font-weight:700;">Approved</span>
+                                <span class="mono">12.0 – 15.0 pts</span>
+                            </div>
+                            <div class="threshold-row">
+                                <span style="color:#fbbf24; font-weight:700;">Reserve / Retest</span>
+                                <span class="mono">9.0 – 11.5 pts</span>
+                            </div>
+                            <div class="threshold-row">
+                                <span style="color:#f87171; font-weight:700;">Rejected</span>
+                                <span class="mono">0.0 – 8.5 pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- ==================================================================
+             PAGE 2: VATICAN SERVER CANDIDATE DATABASE (SEPARATE PAGE)
+             ================================================================== -->
+        <section id="pageDatabase" class="hidden">
+
+            <!-- Top KPI Summary Row (5 Cards) -->
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Candidates</div>
+                    <div class="kpi-val-line">
+                        <span id="kpiTotal" class="kpi-val mono">0</span>
+                        <span class="kpi-hint">Vatican</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Approved</div>
+                    <div class="kpi-val-line">
+                        <span id="kpiPassed" class="kpi-val pass mono">0</span>
+                        <span id="kpiPassRate" class="kpi-hint mono">0%</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Reserve / Retest</div>
+                    <div class="kpi-val-line">
+                        <span id="kpiReserve" class="kpi-val reserve mono">0</span>
+                        <span class="kpi-hint">9.0–11.5</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Rejected</div>
+                    <div class="kpi-val-line">
+                        <span id="kpiFailed" class="kpi-val fail mono">0</span>
+                        <span class="kpi-hint">&lt; 9.0</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Average Score</div>
+                    <div class="kpi-val-line">
+                        <span id="kpiAvgScore" class="kpi-val sky mono">0.0</span>
+                        <span class="kpi-hint mono">/ 15.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Utility Toolbar -->
+            <div class="db-toolbar">
+                <div class="toolbar-row-top">
+                    <div class="role-pills-bar" id="dbRolePills">
+                        <button type="button" class="role-filter-btn active" data-role-filter="ALL">All</button>
+                        <button type="button" class="role-filter-btn" data-role-filter="Admin">Admin</button>
+                        <button type="button" class="role-filter-btn" data-role-filter="Faction Leader">Faction Leader</button>
+                        <button type="button" class="role-filter-btn" data-role-filter="Deputy Leader">Deputy Leader</button>
+                        <button type="button" class="role-filter-btn" data-role-filter="Helper / Support Agent">Helper / Support Agent</button>
+                    </div>
+
+                    <div class="toolbar-actions-right">
+                        <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
+                        <button type="button" id="newInterviewBtn" class="btn btn-primary btn-sm">+ New Interview</button>
+                    </div>
+                </div>
+
+                <div class="toolbar-row-bottom">
+                    <div class="search-input-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input type="text" id="dbSearchInput" class="ui-input" placeholder="Search Nickname, Telegram Tag (@username), Fixed Faction, or Interviewer...">
+                    </div>
+
+                    <div class="filter-controls-wrap">
+                        <select id="dbVerdictFilter" class="ui-select" style="width:auto;" aria-label="Filter by Verdict">
+                            <option value="ALL">All Verdicts</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Reserve / Retest">Reserve / Retest</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+
+                        <input type="date" id="dbDateFilter" class="ui-input mono" style="width:auto;" aria-label="Filter by Date">
+                        <button type="button" id="dbClearDateBtn" class="btn btn-secondary btn-sm hidden">Clear Date</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structured Hierarchical Database Output: Role Sections -> Date Sub-Sections -> Tables -->
+            <div id="databaseHierarchyRoot" class="roles-hierarchy-stack"></div>
+        </section>
+
+    </main>
+
+    <!-- ======================================================================
+         FIREBASE & SECURITY MODAL
+         ====================================================================== -->
+    <div id="firebaseSecurityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+        <div class="modal-card" style="max-width:650px;">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="server-badge">FIREBASE CLOUD FIRESTORE</span>
+                    <h3 id="fbModalTitle" style="font-size:1.02rem; font-weight:800; color:var(--text-primary);">Firebase &amp; Security Configuration</h3>
+                </div>
+                <button type="button" id="closeFbModalXBtn" class="btn btn-secondary btn-xs">Close</button>
+            </div>
+            <div class="modal-body">
+                <div class="dossier-meta-grid">
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Firebase Project ID</div>
+                        <div class="dossier-box-val mono" style="color:var(--accent-gold);">interview-portal-8e7b6</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Auth Domain</div>
+                        <div class="dossier-box-val mono">interview-portal-8e7b6.firebaseapp.com</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Firestore Collection</div>
+                        <div class="dossier-box-val mono">vatican_interviews</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Connection Status</div>
+                        <div id="modalFbStatusVal" class="dossier-box-val mono">Checking...</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                        <span class="dossier-box-label">Private Firestore Security Rules (Authenticated Admins Only)</span>
+                        <button type="button" id="copyFirestoreRulesBtn" class="btn btn-primary btn-xs">Copy Rules</button>
+                    </div>
+                    <pre id="firestoreRulesBlock" class="code-snippet-box mono">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /vatican_interviews/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid var(--border-subtle);">
+                    <div class="dossier-box-label">Database Management &amp; JSON Backup Tools</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" id="seedSampleRecordsBtn" class="btn btn-emerald btn-sm">
+                            Seed Sample Records to Firestore
+                        </button>
+                        <button type="button" id="exportJsonBackupBtn" class="btn btn-secondary btn-sm">
+                            Export JSON Backup
+                        </button>
+                        <label for="importJsonInput" class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                            Import JSON Backup
+                        </label>
+                        <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot" style="justify-content:flex-end;">
+                <button type="button" id="closeFbModalDoneBtn" class="btn btn-secondary btn-sm">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         CANDIDATE DOSSIER MODAL
+         ====================================================================== -->
+    <div id="dossierModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="dossierRecordTag" class="tg-pill mono">VAT-101</span>
+                    <h3 id="dossierTitle" style="font-size:1.02rem; font-weight:800; color:var(--text-primary);">Candidate Interview Dossier</h3>
+                </div>
+                <button type="button" id="closeDossierXBtn" class="btn btn-secondary btn-xs">Close</button>
+            </div>
+            <div id="dossierBody" class="modal-body"></div>
+            <div class="modal-foot">
+                <button type="button" id="dossierCopyReportBtn" class="btn btn-primary btn-sm">Copy Formatted Discord/Forum Report</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="dossierEditRecordBtn" class="btn btn-amber btn-sm">Edit Record</button>
+                    <button type="button" id="closeDossierDoneBtn" class="btn btn-secondary btn-sm">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         DELETE CONFIRMATION MODAL
+         ====================================================================== -->
+    <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card" style="max-width:430px;">
+            <div class="modal-head">
+                <h3 style="font-size:0.98rem; font-weight:800; color:#f87171;">Delete Candidate Record?</h3>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.88rem; color:var(--text-secondary);">
+                    Are you sure you want to permanently delete <strong id="deleteCandidateName" class="mono" style="color:var(--text-primary);"></strong> from the Vatican Server Candidate Database?
+                </p>
+            </div>
+            <div class="modal-foot" style="justify-content:flex-end;">
+                <button type="button" id="cancelDeleteModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
+                <button type="button" id="confirmDeleteModalBtn" class="btn btn-danger btn-sm">Delete Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Stack -->
+    <div id="toastStack" class="toast-stack"></div>
+
+    <!-- ======================================================================
+         JAVASCRIPT LOGIC & EXTERNAL FIREBASE FIRESTORE (SDK v13.5.0)
+         ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+        // Pre-Configured External Firebase Project Credentials
+        const EXTERNAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCH_MTDOu1d3cHZJsQqcbeoTo6YC3TUtpE",
+            authDomain: "interview-portal-8e7b6.firebaseapp.com",
+            projectId: "interview-portal-8e7b6",
+            storageBucket: "interview-portal-8e7b6.firebasestorage.app",
+            messagingSenderId: "507016688354",
+            appId: "1:507016688354:web:ab118e270a6bb360e3a4bb",
+            measurementId: "G-XJG5K4VDWP"
+        };
+
+        // Initialize Firebase App, Auth & Firestore
+        const app = initializeApp(EXTERNAL_FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const INTERVIEWS_COL = collection(db, "vatican_interviews");
+
+        let currentUser = null;
+        let isLocalPreviewMode = false;
+        let unsubscribeFirestore = null;
+
+        // Exact 4 Target Roles
+        const TARGET_ROLES = [
+            'Admin',
+            'Faction Leader',
+            'Deputy Leader',
+            'Helper / Support Agent'
+        ];
+
+        // Exact 14 Fixed Factions
+        const FIXED_FACTIONS = [
+            'Government',
+            'FSB',
+            'MIA',
+            'Traffic Police',
+            'Ground Force',
+            'YCH',
+            'ACH',
+            'RTV',
+            'Emercom',
+            'FSIN',
+            'RL',
+            'PB',
+            'IZMA',
+            'Tambov'
+        ];
+
+        // Sample Records for Local Preview or One-Click Seeding
+        const SAMPLE_RECORDS = [
+            {
+                shortId: 'VAT-106',
+                nickname: 'Maxim_Vatican',
+                realNameAge: 'Maxim / 17 y.o.',
+                telegram: '@maxim_rp',
+                forumUrl: 'https://forum.liverussia.online/index.php?members/maxim_vatican.10421/',
+                server: 'Vatican',
+                role: 'Admin',
+                factionName: '',
+                scoreFaction: 5.0,
+                scoreLeader: 4.5,
+                scoreRp: 5.0,
+                totalScore: 14.5,
+                verdict: 'Approved',
+                date: '2026-12-14',
+                interviewer: 'Leonid_Litvinenko',
+                notes: 'Verified microphone and age (17). Exceptional knowledge of server rules, admin punishments, and RP terms.'
+            },
+            {
+                shortId: 'VAT-105',
+                nickname: 'Artem_Sokolov',
+                realNameAge: 'Artem / 16 y.o.',
+                telegram: '@artem_fsb_vat',
+                forumUrl: 'https://forum.liverussia.online/index.php?members/artem_sokolov.11890/',
+                server: 'Vatican',
+                role: 'Faction Leader',
+                factionName: 'FSB',
+                scoreFaction: 5.0,
+                scoreLeader: 4.5,
+                scoreRp: 4.0,
+                totalScore: 13.5,
+                verdict: 'Approved',
+                date: '2026-12-14',
+                interviewer: 'Leonid_Litvinenko',
+                notes: 'Approved as Faction Leader for FSB on Vatican. Strong grasp of special operations and state department hierarchy.'
+            },
+            {
+                shortId: 'VAT-104',
+                nickname: 'Aleksandr_Morozov',
+                realNameAge: 'Aleksandr / 16 y.o.',
+                telegram: '@alex_mia_rp',
+                forumUrl: 'https://forum.liverussia.online/index.php?members/aleksandr_morozov.12944/',
+                server: 'Vatican',
+                role: 'Faction Leader',
+                factionName: 'MIA',
+                scoreFaction: 3.5,
+                scoreLeader: 3.5,
+                scoreRp: 3.0,
+                totalScore: 10.0,
+                verdict: 'Reserve / Retest',
+                date: '2026-12-13',
+                interviewer: 'Vitaliy_Gromov',
+                notes: 'Placed on Reserve / Retest list for MIA. Minor mistakes regarding detention protocol and RP arrest timers.'
+            },
+            {
+                shortId: 'VAT-103',
+                nickname: 'Danil_Lebedev',
+                realNameAge: 'Danil / 15 y.o.',
+                telegram: '@danil_tambov',
+                forumUrl: 'https://forum.liverussia.online/index.php?members/danil_lebedev.13502/',
+                server: 'Vatican',
+                role: 'Deputy Leader',
+                factionName: 'Tambov',
+                scoreFaction: 4.5,
+                scoreLeader: 4.0,
+                scoreRp: 4.0,
+                totalScore: 12.5,
+                verdict: 'Approved',
+                date: '2026-12-14',
+                interviewer: 'Maksim_Romanov',
+                notes: 'Approved as Deputy Leader for Tambov. Confident on bizwar capture rules and OCG roster regulations.'
+            },
+            {
+                shortId: 'VAT-102',
+                nickname: 'Kirill_Kuznetsov',
+                realNameAge: 'Kirill / 15 y.o.',
+                telegram: '@kirill_traffic',
+                forumUrl: '',
+                server: 'Vatican',
+                role: 'Deputy Leader',
+                factionName: 'Traffic Police',
+                scoreFaction: 3.0,
+                scoreLeader: 2.5,
+                scoreRp: 2.5,
+                totalScore: 8.0,
+                verdict: 'Rejected',
+                date: '2026-12-12',
+                interviewer: 'Vitaliy_Gromov',
+                notes: 'Rejected due to Traffic Police checkpoint rule errors and RP term mistakes. Eligible to re-apply in 7 days.'
+            },
+            {
+                shortId: 'VAT-101',
+                nickname: 'Dmitry_Volkov',
+                realNameAge: 'Dmitry / 15 y.o.',
+                telegram: '@dmitry_support',
+                forumUrl: 'https://forum.liverussia.online/index.php?members/dmitry_volkov.14118/',
+                server: 'Vatican',
+                role: 'Helper / Support Agent',
+                factionName: '',
+                scoreFaction: 4.0,
+                scoreLeader: 4.0,
+                scoreRp: 5.0,
+                totalScore: 13.0,
+                verdict: 'Approved',
+                date: '2026-12-13',
+                interviewer: 'Maksim_Romanov',
+                notes: 'Fast, accurate answers on GPS locations, server commands, and /ask player support etiquette.'
+            }
+        ];
+
+        let candidateRecords = [];
+        let activeRoleFilter = 'ALL';
+        let activeDossierRecordId = null;
+        let pendingDeleteRecordId = null;
+
+        // ======================================================================
+        // UTILITY FUNCTIONS
+        // ======================================================================
+        function showToast(message, type = 'success') {
+            const stack = document.getElementById('toastStack');
+            const toast = document.createElement('div');
+            toast.className = `toast-item ${type}`;
+            toast.textContent = message;
+            stack.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3200);
+        }
+
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Unable to copy to clipboard.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function generateDiscordReport(rec) {
+            const icon = rec.verdict === 'Approved' ? '✅' : rec.verdict === 'Reserve / Retest' ? '🟡' : '❌';
+            return [
+                `📋 LIVE RUSSIA RP — VATICAN SERVER INTERVIEW REPORT [${rec.shortId}]`,
+                `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+                `🌐 Server: Vatican`,
+                `👤 Candidate In-Game Nickname: ${rec.nickname}`,
+                rec.realNameAge ? `🪪 Real Name & Age: ${rec.realNameAge}` : '',
+                `✈️ Telegram Tag: ${rec.telegram}`,
+                rec.forumUrl ? `🔗 Forum Profile: ${rec.forumUrl}` : '',
+                `🎖️ Target Role / Position: ${rec.role}`,
+                rec.factionName ? `🚩 Fixed Faction: ${rec.factionName}` : '',
+                `📅 Interview Date: ${rec.date}`,
+                `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+                `📊 Rule Evaluation Breakdown (Out of 15.0):`,
+                `• Faction Rule / Game Rule: ${rec.scoreFaction.toFixed(1)} / 5.0`,
+                `• Leader Rule / Helper Rule / Admin Rule: ${rec.scoreLeader.toFixed(1)} / 5.0`,
+                `• RP Rule: ${rec.scoreRp.toFixed(1)} / 5.0`,
+                `• Total Score: ${rec.totalScore.toFixed(1)} / 15.0`,
+                `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+                `${icon} Verdict: ${rec.verdict.toUpperCase()}`,
+                `🛡️ Interviewer Nickname: ${rec.interviewer}`,
+                rec.notes ? `📝 Interviewer Notes: ${rec.notes}` : ''
+            ].filter(Boolean).join('\n');
+        }
+
+        function normalizeRecord(raw, id) {
+            const scoreFaction = Math.min(5, Math.max(0, Number(raw.scoreFaction ?? 0)));
+            const scoreLeader = Math.min(5, Math.max(0, Number(raw.scoreLeader ?? 0)));
+            const scoreRp = Math.min(5, Math.max(0, Number(raw.scoreRp ?? raw.scoreHelper ?? 0)));
+            const totalScore = Number((scoreFaction + scoreLeader + scoreRp).toFixed(1));
+
+            const role = TARGET_ROLES.includes(raw.role) ? raw.role : 'Admin';
+            const requiresFaction = role === 'Faction Leader' || role === 'Deputy Leader';
+            const factionName = requiresFaction && FIXED_FACTIONS.includes(raw.factionName) ? raw.factionName : '';
+
+            let verdict = raw.verdict || 'Reserve / Retest';
+            if (verdict === 'Passed') verdict = 'Approved';
+            if (verdict === 'Reserve') verdict = 'Reserve / Retest';
+            if (verdict === 'Failed') verdict = 'Rejected';
+            if (!['Approved', 'Reserve / Retest', 'Rejected'].includes(verdict)) verdict = 'Reserve / Retest';
+
+            return {
+                id,
+                shortId: raw.shortId || 'VAT-100',
+                nickname: raw.nickname || 'Unknown_Player',
+                realNameAge: raw.realNameAge || raw.ageLevel || '',
+                telegram: raw.telegram || '@unknown',
+                forumUrl: raw.forumUrl || '',
+                server: 'Vatican',
+                role,
+                factionName,
+                scoreFaction,
+                scoreLeader,
+                scoreRp,
+                totalScore,
+                verdict,
+                date: raw.date || new Date().toISOString().split('T')[0],
+                interviewer: raw.interviewer || 'Admin',
+                notes: raw.notes || ''
+            };
+        }
+
+        function formatHumanDate(isoDate) {
+            if (!isoDate) return 'Unknown Date';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // ======================================================================
+        // FIREBASE AUTHENTICATION & REAL-TIME FIRESTORE SYNC
+        // ======================================================================
+        function updateConnectionUIState() {
+            const syncPill = document.getElementById('firestoreSyncPill');
+            const syncLabel = document.getElementById('firestoreSyncLabel');
+            const authUserBar = document.getElementById('authenticatedUserBar');
+            const previewSignInBtn = document.getElementById('previewSignInPromptBtn');
+            const modalStatus = document.getElementById('modalFbStatusVal');
+            const seedBtn = document.getElementById('seedSampleRecordsBtn');
+
+            if (currentUser) {
+                syncPill.className = 'sync-badge live mono';
+                syncLabel.textContent = 'Firestore Live Sync • interview-portal-8e7b6';
+                authUserBar.classList.remove('hidden');
+                previewSignInBtn.classList.add('hidden');
+                document.getElementById('signedInAdminEmail').textContent = currentUser.email || 'Admin Authenticated';
+                modalStatus.textContent = `Connected (${currentUser.email})`;
+                modalStatus.style.color = '#34d399';
+                seedBtn.disabled = false;
+            } else if (isLocalPreviewMode) {
+                syncPill.className = 'sync-badge preview mono';
+                syncLabel.textContent = 'Local Preview Mode (Offline)';
+                authUserBar.classList.add('hidden');
+                previewSignInBtn.classList.remove('hidden');
+                modalStatus.textContent = 'Local Preview Mode (Sign in to sync)';
+                modalStatus.style.color = '#fbbf24';
+                seedBtn.disabled = true;
+            } else {
+                syncPill.className = 'sync-badge locked mono';
+                syncLabel.textContent = 'Auth Locked • interview-portal-8e7b6';
+                authUserBar.classList.add('hidden');
+                previewSignInBtn.classList.add('hidden');
+                modalStatus.textContent = 'Signed Out (Login Required)';
+                modalStatus.style.color = '#f87171';
+                seedBtn.disabled = true;
+            }
+        }
+
+        function attachFirestoreRealtimeListener() {
+            if (unsubscribeFirestore) {
+                unsubscribeFirestore();
+                unsubscribeFirestore = null;
+            }
+
+            unsubscribeFirestore = onSnapshot(INTERVIEWS_COL, (snapshot) => {
+                candidateRecords = snapshot.docs.map(docSnap => normalizeRecord(docSnap.data(), docSnap.id));
+                updateKpiSummary();
+                renderDatabasePage();
+            }, (error) => {
+                console.error('Firestore onSnapshot error:', error);
+                if (error.code === 'permission-denied') {
+                    showToast('Firestore permission denied. Verify Security Rules in Firebase Console.', 'error');
+                } else {
+                    showToast(`Firestore sync error: ${error.message}`, 'error');
+                }
+            });
+        }
+
+        function activateLocalPreviewMode() {
+            isLocalPreviewMode = true;
+            if (unsubscribeFirestore) {
+                unsubscribeFirestore();
+                unsubscribeFirestore = null;
+            }
+            document.getElementById('adminLoginGate').classList.add('hidden');
+            candidateRecords = SAMPLE_RECORDS.map((rec, idx) => normalizeRecord(rec, `local-${idx + 1}`));
+            updateConnectionUIState();
+            updateKpiSummary();
+            renderDatabasePage();
+            showToast('Running in Local Preview Mode (offline sample data).', 'info');
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                isLocalPreviewMode = false;
+                document.getElementById('adminLoginGate').classList.add('hidden');
+                document.getElementById('loginErrorAlert').classList.add('hidden');
+                updateConnectionUIState();
+                attachFirestoreRealtimeListener();
+            } else {
+                if (unsubscribeFirestore) {
+                    unsubscribeFirestore();
+                    unsubscribeFirestore = null;
+                }
+                if (!isLocalPreviewMode) {
+                    candidateRecords = [];
+                    updateKpiSummary();
+                    renderDatabasePage();
+                    document.getElementById('adminLoginGate').classList.remove('hidden');
+                }
+                updateConnectionUIState();
+            }
+        });
+
+        // Admin Login Form Handler
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminLoginEmail').value.trim();
+            const password = document.getElementById('adminLoginPassword').value;
+            const errorAlert = document.getElementById('loginErrorAlert');
+            const submitBtn = document.getElementById('adminSignInSubmitBtn');
+
+            errorAlert.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Authenticating with Firebase...';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                document.getElementById('adminLoginPassword').value = '';
+                showToast('Authenticated! Connected to Cloud Firestore.', 'success');
+            } catch (err) {
+                console.error('Firebase Auth error:', err);
+                let friendlyMsg = 'Authentication failed. Please check your admin email and password.';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    friendlyMsg = 'Invalid admin credentials. Ensure this user is added under Firebase Authentication → Users.';
+                } else if (err.code === 'auth/too-many-requests') {
+                    friendlyMsg = 'Too many failed login attempts. Please wait a moment and try again.';
+                } else if (err.code === 'auth/network-request-failed') {
+                    friendlyMsg = 'Network error reaching Firebase Authentication. Check your internet connection.';
+                }
+                errorAlert.textContent = friendlyMsg;
+                errorAlert.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In to Vatican Portal';
+            }
+        });
+
+        document.getElementById('adminSignOutBtn').addEventListener('click', async () => {
+            try {
+                isLocalPreviewMode = false;
+                await signOut(auth);
+                showToast('Signed out from Vatican Server Portal.', 'info');
+            } catch (err) {
+                showToast('Error signing out.', 'error');
+            }
+        });
+
+        document.getElementById('continueLocalPreviewBtn').addEventListener('click', activateLocalPreviewMode);
+        document.getElementById('previewSignInPromptBtn').addEventListener('click', () => {
+            isLocalPreviewMode = false;
+            document.getElementById('adminLoginGate').classList.remove('hidden');
+            updateConnectionUIState();
+        });
+
+        // ======================================================================
+        // TWO-PAGE SWITCHING
+        // ======================================================================
+        function switchPortalPage(pageName) {
+            const evalPage = document.getElementById('pageEvaluation');
+            const dbPage = document.getElementById('pageDatabase');
+            const navEvalBtn = document.getElementById('navEvalBtn');
+            const navDbBtn = document.getElementById('navDbBtn');
+
+            if (pageName === 'evaluation') {
+                evalPage.classList.remove('hidden');
+                dbPage.classList.add('hidden');
+                navEvalBtn.classList.add('active');
+                navDbBtn.classList.remove('active');
+            } else {
+                evalPage.classList.add('hidden');
+                dbPage.classList.remove('hidden');
+                navDbBtn.classList.add('active');
+                navEvalBtn.classList.remove('active');
+                renderDatabasePage();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ======================================================================
+        // PAGE 1: ROLE SELECTION, CONDITIONAL FIXED FACTIONS & LIVE SCORING
+        // ======================================================================
+        function renderFixedFactionPills() {
+            const container = document.getElementById('fixedFactionPills');
+            container.innerHTML = FIXED_FACTIONS.map(faction => `
+                <button type="button" class="faction-pill-btn" data-faction="${escapeHtml(faction)}">${escapeHtml(faction)}</button>
+            `).join('');
+
+            container.querySelectorAll('.faction-pill-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectFixedFaction(btn.dataset.faction);
+                });
+            });
+        }
+
+        function selectFixedFaction(factionName) {
+            const dropdown = document.getElementById('factionSelectDropdown');
+            dropdown.value = FIXED_FACTIONS.includes(factionName) ? factionName : '';
+            syncFactionPillHighlight();
+            updateLiveSummaryCard(false);
+        }
+
+        function syncFactionPillHighlight() {
+            const currentVal = document.getElementById('factionSelectDropdown').value;
+            document.querySelectorAll('.faction-pill-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.faction === currentVal);
+            });
+        }
+
+        function selectTargetRole(roleName) {
+            document.getElementById('targetRoleValue').value = roleName;
+
+            document.querySelectorAll('.role-option-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.role === roleName);
+            });
+
+            const factionBox = document.getElementById('fixedFactionBox');
+            const factionDropdown = document.getElementById('factionSelectDropdown');
+            const needsFaction = roleName === 'Faction Leader' || roleName === 'Deputy Leader';
+
+            if (needsFaction) {
+                factionBox.classList.remove('hidden');
+                factionDropdown.required = true;
+            } else {
+                factionBox.classList.add('hidden');
+                factionDropdown.required = false;
+                factionDropdown.value = '';
+                syncFactionPillHighlight();
+            }
+
+            updateLiveSummaryCard(false);
+        }
+
+        function updateLiveSummaryCard(autoSetVerdict = false) {
+            const s1 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreFactionNum').value) || 0));
+            const s2 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreLeaderNum').value) || 0));
+            const s3 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreRpNum').value) || 0));
+            const total = Number((s1 + s2 + s3).toFixed(1));
+            const pct = Math.min(100, Math.round((total / 15) * 100));
+
+            let tier = 'fail';
+            let suggestedLabel = 'Rejected (< 9.0)';
+            let suggestedColor = '#f87171';
+            let suggestedVerdict = 'Rejected';
+
+            if (total >= 12.0) {
+                tier = 'pass';
+                suggestedLabel = 'Approved (12.0–15.0)';
+                suggestedColor = '#34d399';
+                suggestedVerdict = 'Approved';
+            } else if (total >= 9.0) {
+                tier = 'reserve';
+                suggestedLabel = 'Reserve / Retest (9.0–11.5)';
+                suggestedColor = '#fbbf24';
+                suggestedVerdict = 'Reserve / Retest';
+            }
+
+            const readoutEl = document.getElementById('liveTotalReadout');
+            readoutEl.textContent = `Live Total: ${total.toFixed(1)} / 15.0`;
+            readoutEl.className = `live-score-readout mono ${tier}`;
+
+            const meterFill = document.getElementById('liveMeterFill');
+            meterFill.style.width = `${pct}%`;
+            meterFill.className = `meter-fill ${tier}`;
+
+            document.getElementById('livePercentText').textContent = `${pct}% Proficiency`;
+
+            const role = document.getElementById('targetRoleValue').value;
+            document.getElementById('summaryRoleLabel').textContent = role;
+
+            const needsFaction = role === 'Faction Leader' || role === 'Deputy Leader';
+            const factionRow = document.getElementById('summaryFactionRow');
+            const selectedFaction = document.getElementById('factionSelectDropdown').value;
+            if (needsFaction) {
+                factionRow.classList.remove('hidden');
+                document.getElementById('summaryFactionLabel').textContent = selectedFaction || 'Not Selected';
+            } else {
+                factionRow.classList.add('hidden');
+            }
+
+            document.getElementById('summaryFactionScore').textContent = `${s1.toFixed(1)} / 5.0`;
+            document.getElementById('summaryLeaderScore').textContent = `${s2.toFixed(1)} / 5.0`;
+            document.getElementById('summaryRpScore').textContent = `${s3.toFixed(1)} / 5.0`;
+
+            const suggestedEl = document.getElementById('suggestedVerdictText');
+            suggestedEl.textContent = suggestedLabel;
+            suggestedEl.style.color = suggestedColor;
+
+            if (autoSetVerdict) {
+                document.getElementById('verdictSelect').value = suggestedVerdict;
+            }
+        }
+
+        function bindScoreControlPair(numInputId, rangeInputId) {
+            const numEl = document.getElementById(numInputId);
+            const rangeEl = document.getElementById(rangeInputId);
+
+            rangeEl.addEventListener('input', () => {
+                const val = parseFloat(rangeEl.value) || 0;
+                numEl.value = val.toFixed(1);
+                updateLiveSummaryCard(true);
+            });
+
+            numEl.addEventListener('input', () => {
+                let val = parseFloat(numEl.value);
+                if (isNaN(val)) val = 0;
+                val = Math.min(5, Math.max(0, val));
+                rangeEl.value = val;
+                updateLiveSummaryCard(true);
+            });
+
+            numEl.addEventListener('blur', () => {
+                let val = parseFloat(numEl.value);
+                if (isNaN(val)) val = 0;
+                val = Math.min(5, Math.max(0, Math.round(val * 2) / 2));
+                numEl.value = val.toFixed(1);
+                rangeEl.value = val;
+                updateLiveSummaryCard(true);
+            });
+        }
+
+        function resetEvaluationForm(hideSavedBanner = true) {
+            document.getElementById('editingRecordId').value = '';
+            document.getElementById('evalFormTitle').textContent = 'Candidate Interview Evaluation';
+            document.getElementById('submitBtnLabel').textContent = 'Save Interview Record to Database';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+
+            if (hideSavedBanner) {
+                document.getElementById('postSaveBanner').classList.add('hidden');
+            }
+
+            document.getElementById('candNicknameInput').value = '';
+            document.getElementById('realNameAgeInput').value = '';
+            document.getElementById('candTelegramInput').value = '';
+            document.getElementById('forumUrlInput').value = '';
+            document.getElementById('interviewDateInput').value = new Date().toISOString().split('T')[0];
+            document.getElementById('interviewerInput').value = '';
+            document.getElementById('verdictSelect').value = 'Rejected';
+
+            document.getElementById('scoreFactionNum').value = '0.0';
+            document.getElementById('scoreFactionRange').value = '0';
+            document.getElementById('scoreLeaderNum').value = '0.0';
+            document.getElementById('scoreLeaderRange').value = '0';
+            document.getElementById('scoreRpNum').value = '0.0';
+            document.getElementById('scoreRpRange').value = '0';
+            document.getElementById('notesInput').value = '';
+
+            selectTargetRole('Admin');
+            updateLiveSummaryCard(true);
+        }
+
+        function loadRecordIntoFormForEdit(id) {
+            const rec = candidateRecords.find(r => r.id === id);
+            if (!rec) return;
+
+            document.getElementById('editingRecordId').value = rec.id;
+            document.getElementById('evalFormTitle').textContent = `Editing Record: ${rec.nickname} (${rec.shortId})`;
+            document.getElementById('submitBtnLabel').textContent = 'Update Interview Record';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('postSaveBanner').classList.add('hidden');
+
+            selectTargetRole(rec.role);
+            if (rec.factionName) {
+                selectFixedFaction(rec.factionName);
+            }
+
+            document.getElementById('candNicknameInput').value = rec.nickname;
+            document.getElementById('realNameAgeInput').value = rec.realNameAge || '';
+            document.getElementById('candTelegramInput').value = rec.telegram;
+            document.getElementById('forumUrlInput').value = rec.forumUrl || '';
+            document.getElementById('interviewDateInput').value = rec.date;
+            document.getElementById('interviewerInput').value = rec.interviewer;
+            document.getElementById('verdictSelect').value = rec.verdict;
+
+            document.getElementById('scoreFactionNum').value = rec.scoreFaction.toFixed(1);
+            document.getElementById('scoreFactionRange').value = rec.scoreFaction;
+            document.getElementById('scoreLeaderNum').value = rec.scoreLeader.toFixed(1);
+            document.getElementById('scoreLeaderRange').value = rec.scoreLeader;
+            document.getElementById('scoreRpNum').value = rec.scoreRp.toFixed(1);
+            document.getElementById('scoreRpRange').value = rec.scoreRp;
+            document.getElementById('notesInput').value = rec.notes || '';
+
+            updateLiveSummaryCard(false);
+            switchPortalPage('evaluation');
+            showToast(`Loaded ${rec.nickname} into Evaluation Form for editing.`, 'info');
+        }
+
+        // ======================================================================
+        // PAGE 2: KPI SUMMARY, FILTERING & HIERARCHICAL DATABASE RENDERING
+        // ======================================================================
+        function updateKpiSummary() {
+            const total = candidateRecords.length;
+            const passed = candidateRecords.filter(r => r.verdict === 'Approved').length;
+            const reserve = candidateRecords.filter(r => r.verdict === 'Reserve / Retest').length;
+            const failed = candidateRecords.filter(r => r.verdict === 'Rejected').length;
+            const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+            const avgScore = total > 0
+                ? (candidateRecords.reduce((acc, r) => acc + r.totalScore, 0) / total).toFixed(1)
+                : '0.0';
+
+            document.getElementById('headerDbCounter').textContent = total;
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiPassed').textContent = passed;
+            document.getElementById('kpiPassRate').textContent = `${passRate}%`;
+            document.getElementById('kpiReserve').textContent = reserve;
+            document.getElementById('kpiFailed').textContent = failed;
+            document.getElementById('kpiAvgScore').textContent = avgScore;
+        }
+
+        function getFilteredCandidates() {
+            const query = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+            const verdictFilter = document.getElementById('dbVerdictFilter').value;
+            const dateFilter = document.getElementById('dbDateFilter').value;
+
+            return candidateRecords
+                .filter(rec => {
+                    if (activeRoleFilter !== 'ALL' && rec.role !== activeRoleFilter) return false;
+                    if (verdictFilter !== 'ALL' && rec.verdict !== verdictFilter) return false;
+                    if (dateFilter && rec.date !== dateFilter) return false;
+
+                    if (query) {
+                        const haystack = [
+                            rec.shortId,
+                            rec.nickname,
+                            rec.realNameAge,
+                            rec.telegram,
+                            rec.role,
+                            rec.factionName,
+                            rec.interviewer,
+                            rec.notes
+                        ].join(' ').toLowerCase();
+                        if (!haystack.includes(query)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date) || b.totalScore - a.totalScore);
+        }
+
+        function renderVerdictBadge(verdict) {
+            if (verdict === 'Approved') {
+                return `<span class="verdict-pill verdict-passed"><span class="verdict-dot"></span>Approved</span>`;
+            }
+            if (verdict === 'Reserve / Retest') {
+                return `<span class="verdict-pill verdict-reserve"><span class="verdict-dot"></span>Reserve / Retest</span>`;
+            }
+            return `<span class="verdict-pill verdict-failed"><span class="verdict-dot"></span>Rejected</span>`;
+        }
+
+        function getRoleThemeClass(roleName) {
+            if (roleName === 'Admin') return 'role-theme-admin';
+            if (roleName === 'Faction Leader') return 'role-theme-leader';
+            if (roleName === 'Deputy Leader') return 'role-theme-deputy';
+            return 'role-theme-helper';
+        }
+
+        function getRoleSvgIcon(roleName) {
+            if (roleName === 'Admin') {
+                return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+            }
+            if (roleName === 'Faction Leader') {
+                return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 20h20M4 17l2-11 6 5 6-5 2 11H4z"/></svg>`;
+            }
+            if (roleName === 'Deputy Leader') {
+                return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`;
+            }
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>`;
+        }
+
+        function renderTableRow(rec) {
+            const scoreTier = rec.verdict === 'Approved' ? 'pass' : rec.verdict === 'Reserve / Retest' ? 'reserve' : 'fail';
+            const barColor = 'linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%)';
+            const pct = Math.min(100, Math.round((rec.totalScore / 15) * 100));
+
+            const factionCell = rec.factionName
+                ? `<span class="faction-badge">${escapeHtml(rec.factionName)}</span>`
+                : `<span style="color:var(--text-muted); font-weight:700;">—</span>`;
+
+            return `
+                <tr data-record-id="${escapeHtml(rec.id)}">
+                    <td>
+                        <div class="cand-nick-main mono">${escapeHtml(rec.nickname)}</div>
+                        <div class="cand-sub-meta">${escapeHtml(rec.shortId)}${rec.realNameAge ? ` &bull; ${escapeHtml(rec.realNameAge)}` : ''}</div>
+                    </td>
+                    <td>
+                        <span class="tg-pill mono">${escapeHtml(rec.telegram)}</span>
+                    </td>
+                    <td>${factionCell}</td>
+                    <td>
+                        <div class="mini-scores-row mono">
+                            <span class="mini-score-chip">Faction/Game: <strong>${rec.scoreFaction.toFixed(1)}</strong></span>
+                            <span class="mini-score-chip">Ldr/Hlp/Adm: <strong>${rec.scoreLeader.toFixed(1)}</strong></span>
+                            <span class="mini-score-chip">RP: <strong>${rec.scoreRp.toFixed(1)}</strong></span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="total-cell-wrap">
+                            <div class="total-cell-num mono ${scoreTier}">${rec.totalScore.toFixed(1)} <span style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">/ 15.0</span></div>
+                            <div class="mini-bar-track">
+                                <div class="mini-bar-fill" style="width:${pct}%; background:${barColor};"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${renderVerdictBadge(rec.verdict)}</td>
+                    <td>
+                        <span class="mono" style="font-size:0.81rem; color:var(--text-secondary); font-weight:700;">${escapeHtml(rec.interviewer)}</span>
+                    </td>
+                    <td data-stop-row="true">
+                        <div class="row-actions-group">
+                            <button type="button" class="btn btn-secondary btn-xs row-btn" data-action="dossier" data-id="${escapeHtml(rec.id)}">Dossier</button>
+                            <button type="button" class="btn btn-secondary btn-xs row-btn" data-action="copy" data-id="${escapeHtml(rec.id)}">Copy</button>
+                            <button type="button" class="btn btn-amber btn-xs row-btn" data-action="edit" data-id="${escapeHtml(rec.id)}">Edit</button>
+                            <button type="button" class="btn btn-danger btn-xs row-btn" data-action="delete" data-id="${escapeHtml(rec.id)}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderDatabasePage() {
+            const root = document.getElementById('databaseHierarchyRoot');
+            const filtered = getFilteredCandidates();
+
+            if (filtered.length === 0) {
+                root.innerHTML = `
+                    <div class="empty-db-box">
+                        <h3 style="color:var(--text-primary); font-size:1.05rem; margin-bottom:6px;">No Candidate Records Found on Vatican Server</h3>
+                        <p style="font-size:0.84rem; margin-bottom:14px;">Evaluate a new candidate on the Interview Evaluation tab or seed sample records in Firebase &amp; Security.</p>
+                        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="emptyNewEvalBtn" class="btn btn-primary btn-sm">+ Evaluate Candidate</button>
+                            <button type="button" id="emptyOpenFbBtn" class="btn btn-secondary btn-sm">Firebase &amp; Security</button>
+                        </div>
+                    </div>
+                `;
+                const btn = document.getElementById('emptyNewEvalBtn');
+                if (btn) btn.addEventListener('click', () => switchPortalPage('evaluation'));
+                const fbBtn = document.getElementById('emptyOpenFbBtn');
+                if (fbBtn) fbBtn.addEventListener('click', openFirebaseModal);
+                return;
+            }
+
+            const rolesToRender = activeRoleFilter === 'ALL' ? TARGET_ROLES : [activeRoleFilter];
+
+            root.innerHTML = rolesToRender.map(roleName => {
+                const roleCandidates = filtered.filter(r => r.role === roleName);
+                if (roleCandidates.length === 0 && activeRoleFilter === 'ALL') return '';
+
+                const byDateMap = new Map();
+                roleCandidates.forEach(item => {
+                    if (!byDateMap.has(item.date)) byDateMap.set(item.date, []);
+                    byDateMap.get(item.date).push(item);
+                });
+                const sortedDates = Array.from(byDateMap.keys()).sort((a, b) => b.localeCompare(a));
+
+                const dateSubSectionsHtml = sortedDates.map(isoDate => {
+                    const dayCandidates = byDateMap.get(isoDate);
+                    return `
+                        <div class="date-subsection">
+                            <div class="date-subheader-bar">
+                                <div class="date-subheader-left">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                    <span>${formatHumanDate(isoDate)}</span>
+                                    <span class="date-iso-tag mono">${escapeHtml(isoDate)}</span>
+                                </div>
+                                <span class="date-count-tag mono">${dayCandidates.length} Candidate${dayCandidates.length === 1 ? '' : 's'}</span>
+                            </div>
+
+                            <div class="table-responsive-wrap">
+                                <table class="db-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nickname &amp; Real Name/Age</th>
+                                            <th>Telegram Tag</th>
+                                            <th>Fixed Faction</th>
+                                            <th>Score Breakdown</th>
+                                            <th>Total Score</th>
+                                            <th>Verdict</th>
+                                            <th>Interviewer</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${dayCandidates.map(renderTableRow).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const themeClass = getRoleThemeClass(roleName);
+                return `
+                    <section class="role-section-container ${themeClass}">
+                        <div class="role-section-banner">
+                            <div class="role-banner-left">
+                                <div class="role-banner-icon">${getRoleSvgIcon(roleName)}</div>
+                                <div>
+                                    <div class="role-banner-title">
+                                        <span>${escapeHtml(roleName)}</span>
+                                        <span class="role-tag-badge">Vatican Role</span>
+                                    </div>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);">Subdivided chronologically by Interview Date</div>
+                                </div>
+                            </div>
+                            <span class="role-total-pill mono">${roleCandidates.length} Candidate${roleCandidates.length === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="role-section-body">
+                            ${dateSubSectionsHtml || '<p style="color:var(--text-muted); font-size:0.84rem;">No records for this role.</p>'}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+            root.querySelectorAll('tbody tr').forEach(row => {
+                row.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-stop-row="true"]')) return;
+                    openDossierModal(row.dataset.recordId);
+                });
+            });
+
+            root.querySelectorAll('.row-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const { action, id } = btn.dataset;
+                    if (action === 'dossier') openDossierModal(id);
+                    if (action === 'copy') {
+                        const rec = candidateRecords.find(r => r.id === id);
+                        if (rec) copyTextToClipboard(generateDiscordReport(rec), 'Formatted Discord/Forum report copied!');
+                    }
+                    if (action === 'edit') loadRecordIntoFormForEdit(id);
+                    if (action === 'delete') openDeleteModal(id);
+                });
+            });
+        }
+
+        // ======================================================================
+        // DOSSIER, FIREBASE SECURITY & DELETE MODALS
+        // ======================================================================
+        function openFirebaseModal() {
+            updateConnectionUIState();
+            document.getElementById('firebaseSecurityModal').classList.remove('hidden');
+        }
+
+        function closeFirebaseModal() {
+            document.getElementById('firebaseSecurityModal').classList.add('hidden');
+        }
+
+        function openDossierModal(id) {
+            const rec = candidateRecords.find(r => r.id === id);
+            if (!rec) return;
+            activeDossierRecordId = id;
+
+            document.getElementById('dossierRecordTag').textContent = rec.shortId;
+            const p1 = Math.round((rec.scoreFaction / 5) * 100);
+            const p2 = Math.round((rec.scoreLeader / 5) * 100);
+            const p3 = Math.round((rec.scoreRp / 5) * 100);
+
+            const forumHtml = rec.forumUrl
+                ? `<a href="${escapeHtml(rec.forumUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-gold); text-decoration:underline;">Open Forum Profile &nearr;</a>`
+                : 'Not provided';
+
+            document.getElementById('dossierBody').innerHTML = `
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-subtle);">
+                    <div>
+                        <div class="mono" style="font-size:1.25rem; font-weight:900; color:var(--text-primary);">${escapeHtml(rec.nickname)}</div>
+                        <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;">
+                            Server: <strong style="color:var(--accent-gold);">Vatican</strong> &bull;
+                            <strong>${escapeHtml(rec.role)}</strong>
+                            ${rec.factionName ? `&bull; <span class="faction-badge">${escapeHtml(rec.factionName)}</span>` : ''}
+                        </div>
+                    </div>
+                    ${renderVerdictBadge(rec.verdict)}
+                </div>
+
+                <div class="dossier-meta-grid">
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Real Name &amp; Age</div>
+                        <div class="dossier-box-val">${escapeHtml(rec.realNameAge || 'Not specified')}</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Telegram Tag</div>
+                        <div class="dossier-box-val mono" style="color:#fb923c;">${escapeHtml(rec.telegram)}</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Forum Profile URL</div>
+                        <div class="dossier-box-val" style="font-size:0.8rem;">${forumHtml}</div>
+                    </div>
+                    <div class="dossier-box">
+                        <div class="dossier-box-label">Interview Date &amp; Interviewer</div>
+                        <div class="dossier-box-val mono" style="font-size:0.8rem;">${escapeHtml(rec.date)} &bull; ${escapeHtml(rec.interviewer)}</div>
+                    </div>
+                </div>
+
+                <div class="dossier-box" style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <span class="dossier-box-label">15.0-Point Rule Evaluation</span>
+                        <span class="mono" style="font-size:0.95rem; font-weight:900; color:var(--accent-gold);">Total: ${rec.totalScore.toFixed(1)} / 15.0</span>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                            <span>Faction Rule / Game Rule</span>
+                            <span class="mono">${rec.scoreFaction.toFixed(1)} / 5.0</span>
+                        </div>
+                        <div class="meter-track" style="height:7px;">
+                            <div class="meter-fill" style="width:${p1}%; background:linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                            <span>Leader Rule / Helper Rule / Admin Rule</span>
+                            <span class="mono">${rec.scoreLeader.toFixed(1)} / 5.0</span>
+                        </div>
+                        <div class="meter-track" style="height:7px;">
+                            <div class="meter-fill" style="width:${p2}%; background:linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                            <span>RP Rule</span>
+                            <span class="mono">${rec.scoreRp.toFixed(1)} / 5.0</span>
+                        </div>
+                        <div class="meter-track" style="height:7px;">
+                            <div class="meter-fill" style="width:${p3}%; background:linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="dossier-box-label" style="margin-bottom:6px;">Interviewer Notes / Mistakes Log</div>
+                    <div class="notes-preview">${escapeHtml(rec.notes || 'No mistakes or remarks logged.')}</div>
+                </div>
+            `;
+
+            document.getElementById('dossierModal').classList.remove('hidden');
+        }
+
+        function closeDossierModal() {
+            activeDossierRecordId = null;
+            document.getElementById('dossierModal').classList.add('hidden');
+        }
+
+        function openDeleteModal(id) {
+            const rec = candidateRecords.find(r => r.id === id);
+            if (!rec) return;
+            pendingDeleteRecordId = id;
+            document.getElementById('deleteCandidateName').textContent = rec.nickname;
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteRecordId = null;
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+        }
+
+        // ======================================================================
+        // CRUD OPERATIONS (FIRESTORE & LOCAL PREVIEW FALLBACK)
+        // ======================================================================
+        document.getElementById('interviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const editId = document.getElementById('editingRecordId').value;
+            const role = document.getElementById('targetRoleValue').value;
+            const needsFaction = role === 'Faction Leader' || role === 'Deputy Leader';
+            const factionName = needsFaction ? document.getElementById('factionSelectDropdown').value : '';
+
+            if (needsFaction && !FIXED_FACTIONS.includes(factionName)) {
+                showToast('Please select one of the 14 Fixed Factions for this leadership role.', 'error');
+                document.getElementById('factionSelectDropdown').focus();
+                return;
+            }
+
+            let tg = document.getElementById('candTelegramInput').value.trim();
+            if (tg && !tg.startsWith('@') && !tg.startsWith('http')) {
+                tg = `@${tg}`;
+            }
+
+            const s1 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreFactionNum').value) || 0));
+            const s2 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreLeaderNum').value) || 0));
+            const s3 = Math.min(5, Math.max(0, parseFloat(document.getElementById('scoreRpNum').value) || 0));
+            const totalScore = Number((s1 + s2 + s3).toFixed(1));
+
+            const existing = editId ? candidateRecords.find(r => r.id === editId) : null;
+            const recordPayload = {
+                shortId: existing ? existing.shortId : `VAT-${101 + candidateRecords.length}`,
+                nickname: document.getElementById('candNicknameInput').value.trim(),
+                realNameAge: document.getElementById('realNameAgeInput').value.trim(),
+                telegram: tg,
+                forumUrl: document.getElementById('forumUrlInput').value.trim(),
+                server: 'Vatican',
+                role,
+                factionName,
+                scoreFaction: s1,
+                scoreLeader: s2,
+                scoreRp: s3,
+                totalScore,
+                verdict: document.getElementById('verdictSelect').value,
+                date: document.getElementById('interviewDateInput').value,
+                interviewer: document.getElementById('interviewerInput').value.trim(),
+                notes: document.getElementById('notesInput').value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+
+            const submitBtn = document.getElementById('submitFormBtn');
+            submitBtn.disabled = true;
+
+            try {
+                if (currentUser) {
+                    if (editId) {
+                        await updateDoc(doc(db, 'vatican_interviews', editId), recordPayload);
+                        showToast('Interview record updated in Cloud Firestore!', 'success');
+                    } else {
+                        recordPayload.createdAt = new Date().toISOString();
+                        await addDoc(INTERVIEWS_COL, recordPayload);
+                        showToast('Interview record saved to Cloud Firestore!', 'success');
+                    }
+                } else if (isLocalPreviewMode) {
+                    if (editId) {
+                        const idx = candidateRecords.findIndex(r => r.id === editId);
+                        if (idx !== -1) candidateRecords[idx] = normalizeRecord(recordPayload, editId);
+                        showToast('Interview record updated (Local Preview Mode).', 'success');
+                    } else {
+                        candidateRecords.unshift(normalizeRecord(recordPayload, `local-${Date.now()}`));
+                        showToast('Interview record saved (Local Preview Mode).', 'success');
+                    }
+                    updateKpiSummary();
+                    renderDatabasePage();
+                } else {
+                    showToast('Please sign in as Admin first.', 'error');
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                resetEvaluationForm(false);
+                document.getElementById('postSaveBanner').classList.remove('hidden');
+            } catch (err) {
+                console.error('Error saving record:', err);
+                showToast(`Save failed: ${err.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('confirmDeleteModalBtn').addEventListener('click', async () => {
+            if (!pendingDeleteRecordId) return;
+            const targetId = pendingDeleteRecordId;
+            closeDeleteModal();
+
+            try {
+                if (currentUser) {
+                    await deleteDoc(doc(db, 'vatican_interviews', targetId));
+                } else if (isLocalPreviewMode) {
+                    candidateRecords = candidateRecords.filter(r => r.id !== targetId);
+                    updateKpiSummary();
+                    renderDatabasePage();
+                }
+                showToast('Candidate record permanently deleted.', 'info');
+            } catch (err) {
+                console.error('Delete error:', err);
+                showToast(`Error deleting record: ${err.message}`, 'error');
+            }
+        });
+
+        // Seed Sample Records to Firestore
+        document.getElementById('seedSampleRecordsBtn').addEventListener('click', async () => {
+            if (!currentUser) {
+                showToast('Sign in with your Firebase Admin account first.', 'error');
+                return;
+            }
+            const btn = document.getElementById('seedSampleRecordsBtn');
+            btn.disabled = true;
+            btn.textContent = 'Seeding Sample Records...';
+
+            try {
+                for (const sample of SAMPLE_RECORDS) {
+                    await addDoc(INTERVIEWS_COL, {
+                        ...sample,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+                showToast('6 Vatican sample candidate records added to Firestore!', 'success');
+            } catch (err) {
+                console.error('Seed error:', err);
+                showToast(`Failed to seed records: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Seed Sample Records to Firestore';
+            }
+        });
+
+        // JSON Backup Export & Import
+        document.getElementById('exportJsonBackupBtn').addEventListener('click', () => {
+            if (candidateRecords.length === 0) {
+                showToast('No records available to export.', 'error');
+                return;
+            }
+            const jsonStr = JSON.stringify(candidateRecords, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Vatican_Interview_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${candidateRecords.length} record(s) to JSON backup.`, 'success');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed)) {
+                    throw new Error('JSON file must contain an array of candidate records.');
+                }
+
+                let importedCount = 0;
+                for (const item of parsed) {
+                    const clean = normalizeRecord(item, `imp-${Date.now()}-${importedCount}`);
+                    const { id, ...payload } = clean;
+                    if (currentUser) {
+                        await addDoc(INTERVIEWS_COL, {
+                            ...payload,
+                            importedAt: new Date().toISOString()
+                        });
+                    } else if (isLocalPreviewMode) {
+                        candidateRecords.unshift(clean);
+                    }
+                    importedCount++;
+                }
+
+                if (isLocalPreviewMode) {
+                    updateKpiSummary();
+                    renderDatabasePage();
+                }
+                showToast(`Successfully imported ${importedCount} candidate record(s)!`, 'success');
+            } catch (err) {
+                console.error('JSON import error:', err);
+                showToast(`JSON import failed: ${err.message}`, 'error');
+            } finally {
+                e.target.value = '';
+            }
+        });
+
+        // CSV Export
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const rowsToExport = getFilteredCandidates();
+            if (rowsToExport.length === 0) {
+                showToast('No filtered candidate records to export.', 'error');
+                return;
+            }
+
+            const csvHeaders = [
+                'Record ID',
+                'Server',
+                'Target Role / Position',
+                'Interview Date',
+                'Candidate In-Game Nickname',
+                'Real Name & Age',
+                'Telegram Tag',
+                'Forum Profile URL',
+                'Fixed Faction',
+                'Faction Rule / Game Rule (5.0)',
+                'Leader Rule / Helper Rule / Admin Rule (5.0)',
+                'RP Rule (5.0)',
+                'Total Score (15.0)',
+                'Verdict',
+                'Interviewer Nickname',
+                'Interviewer Notes'
+            ];
+
+            const csvContent = [
+                csvHeaders.join(','),
+                ...rowsToExport.map(r => [
+                    r.shortId,
+                    'Vatican',
+                    `"${r.role}"`,
+                    r.date,
+                    `"${r.nickname.replace(/"/g, '""')}"`,
+                    `"${(r.realNameAge || '').replace(/"/g, '""')}"`,
+                    `"${r.telegram.replace(/"/g, '""')}"`,
+                    `"${(r.forumUrl || '').replace(/"/g, '""')}"`,
+                    `"${(r.factionName || '—').replace(/"/g, '""')}"`,
+                    r.scoreFaction.toFixed(1),
+                    r.scoreLeader.toFixed(1),
+                    r.scoreRp.toFixed(1),
+                    r.totalScore.toFixed(1),
+                    `"${r.verdict}"`,
+                    `"${r.interviewer.replace(/"/g, '""')}"`,
+                    `"${(r.notes || '').replace(/"/g, '""')}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = `LiveRussiaRP_Vatican_Candidates_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(downloadUrl);
+            showToast(`Exported ${rowsToExport.length} record(s) to CSV.`, 'success');
+        });
+
+        // ======================================================================
+        // EVENT WIRING & INITIALIZATION
+        // ======================================================================
+        document.getElementById('navEvalBtn').addEventListener('click', () => switchPortalPage('evaluation'));
+        document.getElementById('navDbBtn').addEventListener('click', () => switchPortalPage('database'));
+        document.getElementById('headerViewDbBtn').addEventListener('click', () => switchPortalPage('database'));
+        document.getElementById('postSaveViewDbBtn').addEventListener('click', () => switchPortalPage('database'));
+
+        document.getElementById('newInterviewBtn').addEventListener('click', () => {
+            resetEvaluationForm(true);
+            switchPortalPage('evaluation');
+        });
+
+        document.getElementById('resetFormBtn').addEventListener('click', () => resetEvaluationForm(true));
+        document.getElementById('cancelEditBtn').addEventListener('click', () => resetEvaluationForm(true));
+
+        document.querySelectorAll('.role-option-card').forEach(card => {
+            card.addEventListener('click', () => selectTargetRole(card.dataset.role));
+        });
+
+        document.getElementById('factionSelectDropdown').addEventListener('change', () => {
+            syncFactionPillHighlight();
+            updateLiveSummaryCard(false);
+        });
+
+        // Page 2 Filter Listeners
+        document.querySelectorAll('.role-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeRoleFilter = btn.dataset.roleFilter;
+                document.querySelectorAll('.role-filter-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.roleFilter === activeRoleFilter);
+                });
+                renderDatabasePage();
+            });
+        });
+
+        document.getElementById('dbSearchInput').addEventListener('input', renderDatabasePage);
+        document.getElementById('dbVerdictFilter').addEventListener('change', renderDatabasePage);
+        document.getElementById('dbDateFilter').addEventListener('change', (e) => {
+            document.getElementById('dbClearDateBtn').classList.toggle('hidden', !e.target.value);
+            renderDatabasePage();
+        });
+        document.getElementById('dbClearDateBtn').addEventListener('click', () => {
+            document.getElementById('dbDateFilter').value = '';
+            document.getElementById('dbClearDateBtn').classList.add('hidden');
+            renderDatabasePage();
+        });
+
+        // Modal Listeners
+        document.getElementById('openFirebaseModalBtn').addEventListener('click', openFirebaseModal);
+        document.getElementById('loginGateRulesBtn').addEventListener('click', openFirebaseModal);
+        document.getElementById('closeFbModalXBtn').addEventListener('click', closeFirebaseModal);
+        document.getElementById('closeFbModalDoneBtn').addEventListener('click', closeFirebaseModal);
+        document.getElementById('copyFirestoreRulesBtn').addEventListener('click', () => {
+            const rulesText = document.getElementById('firestoreRulesBlock').textContent;
+            copyTextToClipboard(rulesText, 'Firestore Security Rules copied to clipboard!');
+        });
+
+        document.getElementById('closeDossierXBtn').addEventListener('click', closeDossierModal);
+        document.getElementById('closeDossierDoneBtn').addEventListener('click', closeDossierModal);
+        document.getElementById('dossierCopyReportBtn').addEventListener('click', () => {
+            const rec = candidateRecords.find(r => r.id === activeDossierRecordId);
+            if (rec) copyTextToClipboard(generateDiscordReport(rec), 'Formatted Discord/Forum report copied!');
+        });
+        document.getElementById('dossierEditRecordBtn').addEventListener('click', () => {
+            const id = activeDossierRecordId;
+            closeDossierModal();
+            if (id) loadRecordIntoFormForEdit(id);
+        });
+        document.getElementById('cancelDeleteModalBtn').addEventListener('click', closeDeleteModal);
+
+        // Boot Portal
+        bindScoreControlPair('scoreFactionNum', 'scoreFactionRange');
+        bindScoreControlPair('scoreLeaderNum', 'scoreLeaderRange');
+        bindScoreControlPair('scoreRpNum', 'scoreRpRange');
+        renderFixedFactionPills();
+        document.getElementById('interviewDateInput').value = new Date().toISOString().split('T')[0];
+        selectTargetRole('Admin');
+        updateLiveSummaryCard(true);
+        updateConnectionUIState();
+    </script>
+</body>
+</html>
